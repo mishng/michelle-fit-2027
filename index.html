@@ -1,1 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Michelle Fit 2027</title>
+<style>
+body{font-family:Arial,sans-serif;background:#faf4f8;color:#333;margin:0;padding:15px}
+header{background:#a35d91;color:white;padding:20px;border-radius:15px;text-align:center}
+h1{margin:0}h2{color:#874576}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+button{background:#a35d91;color:white;border:0;border-radius:9px;padding:12px;cursor:pointer}
+.card{background:white;padding:15px;margin:12px 0;border-radius:12px;box-shadow:0 2px 6px #ddd}
+section{display:none}section.active{display:block}
+.timer{font-size:45px;text-align:center;margin:15px}
+input{padding:8px;max-width:100px}
+.done{background:#e2f3e5}
+</style>
+</head>
+<body>
+<header>
+<h1>🌸 Michelle Fit 2027</h1>
+<p>Stronger • Healthier • Happier</p>
+</header>
+
+<nav>
+<button onclick="show('week')">📅 My Week</button>
+<button onclick="show('workout')">💪 Workouts</button>
+<button onclick="show('progress')">📈 Progress</button>
+</nav>
+
+<section id="week" class="active">
+<h2>My Weekly Schedule</h2>
+<div class="card">Monday: Strength Workout A</div>
+<div class="card">Tuesday: 30-minute walk</div>
+<div class="card">Wednesday: Rest or Pilates</div>
+<div class="card">Thursday: Strength Workout B</div>
+<div class="card">Friday: 20-minute cycling</div>
+<div class="card">Saturday: 30–45-minute walk</div>
+<div class="card">Sunday: Rest</div>
+</section>
+
+<section id="workout">
+<h2>My Strength Workouts</h2>
+<div class="card">
+<label for="choice">Choose workout:</label>
+<select id="choice" onchange="loadWorkout()">
+<option value="A">Workout A: Full Body</option>
+<option value="B">Workout B: Glutes & Arms</option>
+</select>
+</div>
+<div id="exercises"></div>
+<div class="card">
+<h3>⏱️ Rest Timer</h3>
+<div id="clock" class="timer">01:00</div>
+<button onclick="startTimer()">Start / Pause</button>
+<button onclick="resetTimer()">Reset</button>
+</div>
+<button onclick="saveWorkout()">✅ Finish Workout</button>
+</section>
+
+<section id="progress">
+<h2>My Progress</h2>
+<div class="card">
+<h3>Workout History</h3>
+<div id="history"></div>
+</div>
+</section>
+
+<script>
+const workouts={
+A:[
+["Goblet Squat","2 × 10"],
+["Dumbbell Deadlift","2 × 10"],
+["V Wide Row","2 × 10"],
+["Floor Chest Press","2 × 10"],
+["Zottman Curls","2 × 10"],
+["Bird Dog Crunch","2 × 8 each side"]
+],
+B:[
+["Reverse Lunges","2 × 8 each leg"],
+["Glute Bridges","2 × 12"],
+["Seesaw Shoulder Press","2 × 8 each arm"],
+["Bent-Over Reverse Fly","2 × 10"],
+["Overhead Tricep Extension","2 × 10"],
+["Side-Lying Hip Abduction","2 × 12 each side"]
+]
+};
+
+function show(id){
+document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+
+function loadWorkout(){
+const type=document.getElementById("choice").value;
+document.getElementById("exercises").innerHTML=
+workouts[type].map(([name,reps])=>
+`<div class="card">
+<h3>${name}</h3>
+<p>${reps}</p>
+<label><input type="checkbox"> Completed</label>
+<p><a target="_blank" rel="noopener noreferrer"
+href="https://www.youtube.com/results?search_query=${encodeURIComponent(name+" exercise tutorial")}">
+🎥 Watch demonstration</a></p>
+</div>`).join("");
+}
+loadWorkout();
+
+let remaining=60;
+let timer=null;
+function updateClock(){
+document.getElementById("clock").textContent=
+String(Math.floor(remaining/60)).padStart(2,"0")+":"+
+String(remaining%60).padStart(2,"0");
+}
+function startTimer(){
+if(timer){clearInterval(timer);timer=null;return;}
+if(remaining===0)remaining=60;
+timer=setInterval(()=>{
+remaining--;
+updateClock();
+if(remaining<=0){clearInterval(timer);timer=null;}
+},1000);
+}
+function resetTimer(){
+clearInterval(timer);timer=null;remaining=60;updateClock();
+}
+function saveWorkout(){
+const type=document.getElementById("choice").value;
+const key="michelleFitHistory";
+let history=JSON.parse(localStorage.getItem(key)||"[]");
+history.push({date:new Date().toLocaleDateString(),workout:type});
+localStorage.setItem(key,JSON.stringify(history));
+showHistory();
+alert("Workout saved! Great job, Michelle!");
+}
+function showHistory(){
+const history=JSON.parse(localStorage.getItem("michelleFitHistory")||"[]");
+document.getElementById("history").innerHTML=
+history.length?history.map(h=>`<p>${h.date}: Workout ${h.workout}</p>`).join(""):"No workouts yet.";
+}
+showHistory();
+</script>
+</body>
+</html>
 

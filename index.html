@@ -2,22 +2,93 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Michelle Fit 2027</title>
 <style>
-body{font-family:Arial,sans-serif;background:#faf4f8;color:#333;margin:0;padding:15px}
-header{background:#a35d91;color:white;padding:20px;border-radius:15px;text-align:center}
-h1{margin:0}h2{color:#874576}
-nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
-button{background:#a35d91;color:white;border:0;border-radius:9px;padding:12px;cursor:pointer}
-.card{background:white;padding:15px;margin:12px 0;border-radius:12px;box-shadow:0 2px 6px #ddd}
-section{display:none}section.active{display:block}
-.timer{font-size:45px;text-align:center;margin:15px}
-input{padding:8px;max-width:100px}
-.done{background:#e2f3e5}
+:root{
+  font-family:Arial,sans-serif;
+  color:#39313a;
+  background:#faf4f8
+}
+body{margin:0;padding:15px}
+header{
+  background:#995e91;
+  color:white;
+  padding:25px 15px;
+  text-align:center;
+  border-radius:18px
+}
+h1{margin:0;font-size:28px}
+h2{color:#864979}
+h3{margin:8px 0}
+nav{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin:20px 0
+}
+button{
+  background:#995e91;
+  color:white;
+  border:0;
+  border-radius:10px;
+  padding:12px;
+  font-size:15px;
+  cursor:pointer
+}
+button:focus,input:focus,select:focus{
+  outline:3px solid #e5addb
+}
+button.light{
+  background:#eee0ec;
+  color:#693a62
+}
+.card{
+  background:white;
+  padding:17px;
+  border-radius:15px;
+  margin:12px 0;
+  box-shadow:0 2px 8px #0001
+}
+section{display:none}
+section.active{display:block}
+label{display:inline-block;margin:7px 5px 7px 0}
+input,select{
+  padding:9px;
+  border:1px solid #d2bfd0;
+  border-radius:8px;
+  font-size:16px;
+  max-width:100%
+}
+input[type=number]{width:65px}
+input[type=checkbox]{width:20px;height:20px}
+.muted{color:#716671}
+.picture{
+  background:#f6edf5;
+  border-radius:12px;
+  text-align:center;
+  padding:12px;
+  margin:12px 0
+}
+.picture svg{
+  width:100%;
+  max-width:260px;
+  height:150px
+}
+.timer{
+  font-size:48px;
+  text-align:center;
+  margin:18px
+}
+.complete{
+  border-left:5px solid #63a780
+}
+a{color:#85477c}
+.small{font-size:13px}
 </style>
 </head>
 <body>
+
 <header>
 <h1>🌸 Michelle Fit 2027</h1>
 <p>Stronger • Healthier • Happier</p>
@@ -25,123 +96,336 @@ input{padding:8px;max-width:100px}
 
 <nav>
 <button onclick="show('week')">📅 My Week</button>
-<button onclick="show('workout')">💪 Workouts</button>
+<button onclick="show('workout')">💪 Workout</button>
 <button onclick="show('progress')">📈 Progress</button>
 </nav>
 
 <section id="week" class="active">
 <h2>My Weekly Schedule</h2>
-<div class="card">Monday: Strength Workout A</div>
-<div class="card">Tuesday: 30-minute walk</div>
-<div class="card">Wednesday: Rest or Pilates</div>
-<div class="card">Thursday: Strength Workout B</div>
-<div class="card">Friday: 20-minute cycling</div>
-<div class="card">Saturday: 30–45-minute walk</div>
-<div class="card">Sunday: Rest</div>
+<div id="schedule"></div>
+<p class="muted">
+Weeks 1–2: Build consistency with two strength
+workouts. From week 3, consider a third strength
+session if you feel ready.
+</p>
 </section>
 
 <section id="workout">
-<h2>My Strength Workouts</h2>
+<h2>💪 Guided Strength Workout</h2>
+
 <div class="card">
-<label for="choice">Choose workout:</label>
+<label for="choice">Choose workout</label>
 <select id="choice" onchange="loadWorkout()">
 <option value="A">Workout A: Full Body</option>
 <option value="B">Workout B: Glutes & Arms</option>
 </select>
+<p>Warm up for 5 minutes before starting.</p>
+<p class="muted">
+Complete 2 sets of each exercise.
+Choose weights that allow controlled movement.
+</p>
 </div>
+
 <div id="exercises"></div>
+
 <div class="card">
 <h3>⏱️ Rest Timer</h3>
 <div id="clock" class="timer">01:00</div>
-<button onclick="startTimer()">Start / Pause</button>
-<button onclick="resetTimer()">Reset</button>
+<button onclick="toggleTimer()">Start / Pause</button>
+<button class="light" onclick="resetTimer()">Reset</button>
+<p id="timerMessage" aria-live="polite"></p>
 </div>
-<button onclick="saveWorkout()">✅ Finish Workout</button>
+
+<button onclick="finishWorkout()">
+✅ Finish and Save Workout
+</button>
+<p id="workoutMessage" aria-live="polite"></p>
 </section>
 
 <section id="progress">
-<h2>My Progress</h2>
+<h2>📈 My Progress</h2>
 <div class="card">
 <h3>Workout History</h3>
 <div id="history"></div>
+</div>
+<div class="card">
+<h3>💾 Backup</h3>
+<p class="small">
+Your records are stored in this browser.
+Export a backup regularly so you don't lose them
+if Safari's website data is cleared.
+</p>
+<button onclick="exportHistory()">Export History</button>
 </div>
 </section>
 
 <script>
 const workouts={
 A:[
-["Goblet Squat","2 × 10"],
-["Dumbbell Deadlift","2 × 10"],
-["V Wide Row","2 × 10"],
-["Floor Chest Press","2 × 10"],
-["Zottman Curls","2 × 10"],
-["Bird Dog Crunch","2 × 8 each side"]
+["Goblet Squat",10,"squat",
+"Hold a dumbbell at your chest. Bend your knees and hips, then stand tall."],
+["Dumbbell Deadlift",10,"hinge",
+"Push your hips backwards. Keep your back neutral and weights close."],
+["V Wide Row",10,"row",
+"Hinge forward. Pull your elbows back and outward without shrugging."],
+["Floor Chest Press",10,"press",
+"Lie on your back. Press dumbbells upwards with control."],
+["Zottman Curls",10,"curl",
+"Curl palms up, rotate palms down, then lower slowly."],
+["Bird Dog Crunch",8,"bird",
+"Extend opposite arm and leg, then draw them together. Repeat each side."]
 ],
 B:[
-["Reverse Lunges","2 × 8 each leg"],
-["Glute Bridges","2 × 12"],
-["Seesaw Shoulder Press","2 × 8 each arm"],
-["Bent-Over Reverse Fly","2 × 10"],
-["Overhead Tricep Extension","2 × 10"],
-["Side-Lying Hip Abduction","2 × 12 each side"]
+["Reverse Lunges",8,"lunge",
+"Step backwards and lower gently. Use a wall for balance if needed."],
+["Glute Bridges",12,"bridge",
+"Lie on your back with knees bent. Lift hips by squeezing your glutes."],
+["Seesaw Shoulder Press",8,"shoulder",
+"Press one dumbbell overhead at a time. Keep your ribs down."],
+["Bent-Over Reverse Fly",10,"fly",
+"Hinge forward and raise light dumbbells out to the sides."],
+["Overhead Tricep Extension",10,"tricep",
+"Hold one dumbbell securely. Bend and straighten your elbows."],
+["Side-Lying Hip Abduction",12,"hip",
+"Lie on your side. Lift your top leg without rolling backwards."]
 ]
 };
 
+const days=[
+["Monday","💪 Strength Workout A","A"],
+["Tuesday","🚶 30-minute walk",""],
+["Wednesday","🧘 Rest or Pilates",""],
+["Thursday","💪 Strength Workout B","B"],
+["Friday","🚴 20-minute cycling",""],
+["Saturday","🚶 30–45-minute walk",""],
+["Sunday","❤️ Rest",""]
+];
+
+const $=id=>document.getElementById(id);
+
 function show(id){
-document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
-document.getElementById(id).classList.add("active");
+document.querySelectorAll("section").forEach(s=>{
+s.classList.toggle("active",s.id===id);
+});
+if(id==="progress")showHistory();
+}
+
+$("schedule").innerHTML=days.map(([day,activity,type])=>`
+<div class="card">
+<strong>${day}</strong>
+<p>${activity}</p>
+${type?`<button onclick="openWorkout('${type}')">
+Start Workout
+</button>`:""}
+</div>`).join("");
+
+function openWorkout(type){
+$("choice").value=type;
+loadWorkout();
+show("workout");
+window.scrollTo(0,0);
+}
+
+/* Simple movement illustrations */
+function illustration(kind){
+const body={
+squat:"M80 55 L80 90 L55 110 L35 110 M80 90 L105 110 L125 110",
+hinge:"M80 55 L110 85 L125 115 M110 85 L80 115",
+row:"M80 55 L110 85 L125 115 M110 85 L80 115",
+press:"M80 55 L80 105 M80 105 L55 130 M80 105 L105 130",
+curl:"M80 55 L80 105 M80 105 L55 130 M80 105 L105 130",
+bird:"M45 85 L110 85 M65 85 L45 115 M95 85 L120 115",
+lunge:"M80 55 L80 95 L50 120 M80 95 L115 120",
+bridge:"M40 105 L80 75 L115 105 M40 105 L30 125 M115 105 L125 125",
+shoulder:"M80 55 L80 105 M80 105 L55 130 M80 105 L105 130",
+fly:"M80 55 L110 85 L125 115 M110 85 L80 115",
+tricep:"M80 55 L80 105 M80 105 L55 130 M80 105 L105 130",
+hip:"M40 100 L95 100 L125 65 M95 100 L125 115"
+};
+const arm={
+squat:"M80 65 L55 75 L65 85 M80 65 L105 75 L95 85",
+hinge:"M100 75 L115 110",
+row:"M100 75 L80 85",
+press:"M80 65 L50 45 M80 65 L110 45",
+curl:"M80 65 L55 85 L65 65 M80 65 L105 85 L95 65",
+bird:"M45 85 L20 65",
+lunge:"M80 65 L55 85 M80 65 L105 85",
+bridge:"M60 90 L40 105",
+shoulder:"M80 65 L55 35 M80 65 L105 80",
+fly:"M100 75 L65 65",
+tricep:"M80 65 L60 35 L75 50",
+hip:"M50 100 L35 105"
+};
+return `<svg viewBox="0 0 160 150"
+role="img" aria-label="Simplified movement illustration">
+<circle cx="80" cy="38" r="13"
+fill="#d9a3c8" stroke="#74436d" stroke-width="3"/>
+<g fill="none" stroke="#74436d"
+stroke-width="7" stroke-linecap="round"
+stroke-linejoin="round">
+<path d="${body[kind]}"/>
+<path d="${arm[kind]}"/>
+</g>
+</svg>`;
 }
 
 function loadWorkout(){
-const type=document.getElementById("choice").value;
-document.getElementById("exercises").innerHTML=
-workouts[type].map(([name,reps])=>
-`<div class="card">
-<h3>${name}</h3>
-<p>${reps}</p>
-<label><input type="checkbox"> Completed</label>
-<p><a target="_blank" rel="noopener noreferrer"
-href="https://www.youtube.com/results?search_query=${encodeURIComponent(name+" exercise tutorial")}">
-🎥 Watch demonstration</a></p>
+const type=$("choice").value;
+$("exercises").innerHTML=workouts[type].map(
+([name,reps,kind,cue],i)=>`
+<div class="card" id="exercise${i}">
+<h3>${i+1}. ${name}</h3>
+<div class="picture">
+${illustration(kind)}
+<p class="small">Simplified position illustration</p>
+</div>
+<p>${cue}</p>
+<p><strong>2 sets × ${reps}</strong>
+${["bird","lunge","shoulder","hip"].includes(kind)?" each side":""}
+</p>
+<p>
+<a target="_blank" rel="noopener noreferrer"
+href="https://www.youtube.com/results?search_query=${encodeURIComponent(name+" exercise proper technique")}">
+🎥 Find video demonstration
+</a>
+</p>
+<label>Weight (kg)
+<input type="number" min="0" max="100" step="0.5"
+class="weight" data-name="${name}" value="0">
+</label>
+<label>Reps
+<input type="number" min="1" max="100"
+class="reps" value="${reps}">
+</label>
+<p>
+<label><input type="checkbox" class="set"
+onchange="checkSet(this)"> Set 1</label>
+<label><input type="checkbox" class="set"
+onchange="checkSet(this)"> Set 2</label>
+</p>
 </div>`).join("");
+$("workoutMessage").textContent="";
 }
-loadWorkout();
+
+function checkSet(box){
+box.closest(".card").classList.toggle(
+"complete",
+[...box.closest(".card").querySelectorAll(".set")]
+.every(x=>x.checked)
+);
+if(box.checked){
+resetTimer();
+toggleTimer();
+}
+}
 
 let remaining=60;
 let timer=null;
+
 function updateClock(){
-document.getElementById("clock").textContent=
-String(Math.floor(remaining/60)).padStart(2,"0")+":"+
+$("clock").textContent=
+String(Math.floor(remaining/60)).padStart(2,"0")
++":"+
 String(remaining%60).padStart(2,"0");
 }
-function startTimer(){
-if(timer){clearInterval(timer);timer=null;return;}
+
+function toggleTimer(){
+if(timer){
+clearInterval(timer);
+timer=null;
+$("timerMessage").textContent="Paused";
+return;
+}
 if(remaining===0)remaining=60;
+$("timerMessage").textContent="Resting...";
 timer=setInterval(()=>{
-remaining--;
+remaining=Math.max(0,remaining-1);
 updateClock();
-if(remaining<=0){clearInterval(timer);timer=null;}
+if(remaining===0){
+clearInterval(timer);
+timer=null;
+$("timerMessage").textContent="Rest finished!";
+}
 },1000);
 }
+
 function resetTimer(){
-clearInterval(timer);timer=null;remaining=60;updateClock();
+clearInterval(timer);
+timer=null;
+remaining=60;
+updateClock();
+$("timerMessage").textContent="Ready";
 }
-function saveWorkout(){
-const type=document.getElementById("choice").value;
-const key="michelleFitHistory";
-let history=JSON.parse(localStorage.getItem(key)||"[]");
-history.push({date:new Date().toLocaleDateString(),workout:type});
-localStorage.setItem(key,JSON.stringify(history));
+
+function getHistory(){
+try{
+const h=JSON.parse(localStorage.getItem("michelleFitHistory")||"[]");
+return Array.isArray(h)?h:[];
+}catch{return [];}
+}
+
+function finishWorkout(){
+const sets=[...document.querySelectorAll(".set")];
+const completed=sets.filter(x=>x.checked).length;
+if(!completed){
+$("workoutMessage").textContent=
+"Please tick at least one completed set first.";
+return;
+}
+const details=[...document.querySelectorAll(".weight")].map(w=>{
+const card=w.closest(".card");
+return {
+exercise:w.dataset.name,
+weight:Math.max(0,Number(w.value)||0),
+reps:Math.max(1,Number(card.querySelector(".reps").value)||1),
+sets:[...card.querySelectorAll(".set")].filter(x=>x.checked).length
+};
+});
+const history=getHistory();
+history.push({
+date:new Date().toISOString(),
+workout:$("choice").value,
+completed:completed,
+total:sets.length,
+details:details
+});
+localStorage.setItem("michelleFitHistory",JSON.stringify(history));
+$("workoutMessage").textContent="Workout saved! Great job, Michelle!";
+resetTimer();
 showHistory();
-alert("Workout saved! Great job, Michelle!");
 }
+
 function showHistory(){
-const history=JSON.parse(localStorage.getItem("michelleFitHistory")||"[]");
-document.getElementById("history").innerHTML=
-history.length?history.map(h=>`<p>${h.date}: Workout ${h.workout}</p>`).join(""):"No workouts yet.";
+const history=getHistory();
+$("history").innerHTML=history.length?
+history.slice().reverse().map(h=>`
+<div class="card">
+<strong>${new Date(h.date).toLocaleDateString()}</strong>
+<p>Workout ${h.workout}</p>
+<p>${h.completed??"Recorded"} completed sets
+${h.total?"/ "+h.total:""}</p>
+${h.details?h.details.filter(d=>d.sets).map(d=>
+`<p class="small">${d.exercise}: ${d.sets} sets,
+${d.reps} reps, ${d.weight} kg</p>`).join(""):""}
+</div>`).join(""):
+"<p>No workouts saved yet.</p>";
 }
+
+function exportHistory(){
+const blob=new Blob(
+[JSON.stringify(getHistory(),null,2)],
+{type:"application/json"}
+);
+const url=URL.createObjectURL(blob);
+const link=document.createElement("a");
+link.href=url;
+link.download="michelle-fit-history.json";
+link.click();
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+loadWorkout();
 showHistory();
 </script>
 </body>
 </html>
-

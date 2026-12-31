@@ -619,4 +619,107 @@ drawChart(averages);
 $("weeklyAverages").innerHTML=averages.length?
 "<table><tr><th>Week</th><th>Average</th><th>Weigh-ins</th></tr>"+
 averages.map(p=>`<tr><td>${p.week}</td>
-<td>${formatKg(p.average)}</td><td
+<td>${formatKg(p.average)}</td><td>${p.count}</td></tr>`).join("")+
+"</table>":"No weekly averages yet.";
+
+const start=data.body.start;
+const finish=data.body.finish;
+
+$("bodyComparison").innerHTML=
+!start?"Record your Week 0 measurements to begin.":
+"<table><tr><th>Area</th><th>Start</th><th>Week 8</th><th>Change</th></tr>"+
+fields.map(([key,label])=>{
+const a=start[key];
+const b=finish?.[key];
+const diff=Number.isFinite(a)&&Number.isFinite(b)?
+(b-a).toFixed(1)+" cm":"—";
+return `<tr><td>${label}</td><td>${a??"—"}</td>
+<td>${b??"—"}</td><td>${diff}</td></tr>`;
+}).join("")+"</table>";
+
+const history=getHistory();
+
+$("history").innerHTML=history.length?
+history.slice().reverse().map(h=>`
+<div class="card">
+<strong>${new Date(h.date).toLocaleDateString()}</strong>
+<p>Workout ${h.workout}</p>
+<p>${h.completed??"Recorded"} sets completed</p>
+</div>`).join(""):"No workouts recorded yet.";
+}
+
+function exportData(){
+const backup={
+version:3,
+exported:new Date().toISOString(),
+measurements:data,
+workouts:getHistory()
+};
+
+const blob=new Blob(
+[JSON.stringify(backup,null,2)],
+{type:"application/json"}
+);
+
+const url=URL.createObjectURL(blob);
+const link=document.createElement("a");
+link.href=url;
+link.download="michelle-fit-backup.json";
+link.click();
+
+setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+
+$("importFile").addEventListener("change",async e=>{
+const file=e.target.files[0];
+if(!file)return;
+
+try{
+const backup=JSON.parse(await file.text());
+
+if(!backup.measurements||
+!Array.isArray(backup.measurements.weights)||
+!Array.isArray(backup.workouts)){
+throw Error("Invalid backup");
+}
+
+if(!confirm("Replace your current records with this backup?")){
+return;
+}
+
+data=backup.measurements;
+persist();
+
+localStorage.setItem(
+"michelleFitHistory",
+JSON.stringify(backup.workouts)
+);
+
+location.reload();
+
+}catch{
+alert("This is not a valid Michelle Fit backup.");
+}
+});
+
+function initialize(){
+makeBodyInputs();
+
+$("startDate").value=
+data.profile.startDate||localDate();
+
+$("height").value=
+data.profile.height||"";
+
+$("bodyDate").value=localDate();
+$("weightDate").value=localDate();
+
+renderSchedule();
+loadWorkout();
+renderProgress();
+}
+
+initialize();
+</script>
+</body>
+</html>

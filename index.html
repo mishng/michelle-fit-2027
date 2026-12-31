@@ -3,88 +3,67 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#995e91">
 <title>Michelle Fit 2027</title>
 <style>
 :root{
-  font-family:Arial,sans-serif;
-  color:#39313a;
-  background:#faf4f8
+font-family:Arial,sans-serif;
+color:#39313a;background:#faf4f8
 }
-body{margin:0;padding:15px}
+*{box-sizing:border-box}
+body{margin:0;padding:14px}
 header{
-  background:#995e91;
-  color:white;
-  padding:25px 15px;
-  text-align:center;
-  border-radius:18px
+background:#995e91;color:white;
+padding:24px 12px;text-align:center;
+border-radius:18px
 }
-h1{margin:0;font-size:28px}
+h1{margin:0;font-size:27px}
 h2{color:#864979}
 h3{margin:8px 0}
-nav{
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap;
-  margin:20px 0
-}
+nav{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0}
 button{
-  background:#995e91;
-  color:white;
-  border:0;
-  border-radius:10px;
-  padding:12px;
-  font-size:15px;
-  cursor:pointer
+background:#995e91;color:white;border:0;
+border-radius:10px;padding:11px;
+font-size:14px;cursor:pointer
 }
 button:focus,input:focus,select:focus{
-  outline:3px solid #e5addb
+outline:3px solid #e5addb
 }
-button.light{
-  background:#eee0ec;
-  color:#693a62
-}
+button.light{background:#eee0ec;color:#693a62}
 .card{
-  background:white;
-  padding:17px;
-  border-radius:15px;
-  margin:12px 0;
-  box-shadow:0 2px 8px #0001
+background:white;padding:16px;border-radius:15px;
+margin:12px 0;box-shadow:0 2px 8px #0001
 }
 section{display:none}
 section.active{display:block}
-label{display:inline-block;margin:7px 5px 7px 0}
+label{display:block;margin:12px 0 5px}
 input,select{
-  padding:9px;
-  border:1px solid #d2bfd0;
-  border-radius:8px;
-  font-size:16px;
-  max-width:100%
+padding:10px;border:1px solid #d2bfd0;
+border-radius:8px;font-size:16px;
+max-width:100%;background:white
 }
-input[type=number]{width:65px}
+input[type=number]{width:115px}
 input[type=checkbox]{width:20px;height:20px}
 .muted{color:#716671}
+.small{font-size:13px;line-height:1.5}
 .picture{
-  background:#f6edf5;
-  border-radius:12px;
-  text-align:center;
-  padding:12px;
-  margin:12px 0
+background:#f6edf5;border-radius:12px;
+text-align:center;padding:12px;margin:12px 0
 }
-.picture svg{
-  width:100%;
-  max-width:260px;
-  height:150px
-}
-.timer{
-  font-size:48px;
-  text-align:center;
-  margin:18px
-}
-.complete{
-  border-left:5px solid #63a780
-}
+.picture svg{width:100%;max-width:260px;height:150px}
+.timer{font-size:48px;text-align:center;margin:18px}
+.complete{border-left:5px solid #63a780}
 a{color:#85477c}
-.small{font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{
+background:#f6edf5;border-radius:12px;
+padding:14px;text-align:center
+}
+.stat strong{display:block;font-size:23px;color:#864979}
+canvas{width:100%;height:240px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 5px;text-align:left;border-bottom:1px solid #eee}
+.notice{background:#f6edf5;padding:12px;border-radius:10px}
 </style>
 </head>
 <body>
@@ -97,37 +76,33 @@ a{color:#85477c}
 <nav>
 <button onclick="show('week')">📅 My Week</button>
 <button onclick="show('workout')">💪 Workout</button>
+<button onclick="show('measure')">📏 Measurements</button>
 <button onclick="show('progress')">📈 Progress</button>
 </nav>
 
 <section id="week" class="active">
-<h2>My Weekly Schedule</h2>
+<h2>My Eight-Week Program</h2>
+<div id="programStatus" class="card"></div>
 <div id="schedule"></div>
 <p class="muted">
-Weeks 1–2: Build consistency with two strength
-workouts. From week 3, consider a third strength
-session if you feel ready.
+Weeks 1–2: Two strength sessions weekly.
+From Week 3, consider a third session if recovery
+and energy levels are good.
 </p>
 </section>
 
 <section id="workout">
 <h2>💪 Guided Strength Workout</h2>
-
 <div class="card">
-<label for="choice">Choose workout</label>
+<label>Choose workout</label>
 <select id="choice" onchange="loadWorkout()">
 <option value="A">Workout A: Full Body</option>
 <option value="B">Workout B: Glutes & Arms</option>
 </select>
-<p>Warm up for 5 minutes before starting.</p>
-<p class="muted">
-Complete 2 sets of each exercise.
-Choose weights that allow controlled movement.
-</p>
+<p>Warm up for five minutes before starting.</p>
+<p class="muted">Complete two sets of each exercise.</p>
 </div>
-
 <div id="exercises"></div>
-
 <div class="card">
 <h3>⏱️ Rest Timer</h3>
 <div id="clock" class="timer">01:00</div>
@@ -135,59 +110,149 @@ Choose weights that allow controlled movement.
 <button class="light" onclick="resetTimer()">Reset</button>
 <p id="timerMessage" aria-live="polite"></p>
 </div>
-
-<button onclick="finishWorkout()">
-✅ Finish and Save Workout
-</button>
+<button onclick="finishWorkout()">✅ Finish and Save Workout</button>
 <p id="workoutMessage" aria-live="polite"></p>
+</section>
+
+<section id="measure">
+<h2>📏 My Measurements</h2>
+
+<div class="card">
+<h3>🌷 Program Starting Details</h3>
+<p class="muted">Complete this before your first workout.</p>
+<label>Program start date</label>
+<input type="date" id="startDate">
+<label>Height (cm)</label>
+<input type="number" id="height" min="50" max="250" step="0.1">
+<button onclick="saveProfile()">Save Starting Details</button>
+<p id="profileMessage" aria-live="polite"></p>
+</div>
+
+<div class="card">
+<h3>📐 Body Measurements</h3>
+<p class="muted">
+Record these at Week 0 and again at Week 8.
+All fields are optional.
+</p>
+<label>Measurement date</label>
+<input type="date" id="bodyDate">
+<label>Measurement occasion</label>
+<select id="bodyStage">
+<option value="start">Week 0: Starting measurements</option>
+<option value="finish">Week 8: Final measurements</option>
+</select>
+<div id="bodyInputs"></div>
+<button onclick="saveBody()">Save Body Measurements</button>
+<p id="bodyMessage" aria-live="polite"></p>
+</div>
+
+<div class="card">
+<h3>⚖️ Weight Check-In</h3>
+<p class="muted">
+Weigh yourself whenever you choose.
+Daily weighing is optional.
+</p>
+<label>Date</label>
+<input type="date" id="weightDate">
+<label>Weight (kg)</label>
+<input type="number" id="weightInput"
+min="20" max="400" step="0.1">
+<p><button onclick="saveWeight()">Save Weight</button></p>
+<p class="small">
+Saving another weight for the same date
+will replace that day's previous entry.
+</p>
+<p id="weightMessage" aria-live="polite"></p>
+</div>
 </section>
 
 <section id="progress">
 <h2>📈 My Progress</h2>
+<div class="grid">
+<div class="stat">
+<span>Starting weight</span>
+<strong id="startWeight">—</strong>
+</div>
+<div class="stat">
+<span>Latest weight</span>
+<strong id="latestWeight">—</strong>
+</div>
+<div class="stat">
+<span>Weight change</span>
+<strong id="weightChange">—</strong>
+</div>
+<div class="stat">
+<span>Current week</span>
+<strong id="currentWeek">—</strong>
+</div>
+</div>
+
 <div class="card">
-<h3>Workout History</h3>
+<h3>⚖️ Weekly Average Weight</h3>
+<canvas id="weightChart" width="600" height="300"
+role="img" aria-label="Weekly average weight graph"></canvas>
+<p class="small">
+Each point represents the average of available
+weigh-ins that week. Missing weeks are not estimated.
+</p>
+<div id="weeklyAverages"></div>
+</div>
+
+<div class="card">
+<h3>📏 Week 0 vs Week 8</h3>
+<div id="bodyComparison"></div>
+</div>
+
+<div class="card">
+<h3>💪 Workout History</h3>
 <div id="history"></div>
 </div>
+
 <div class="card">
-<h3>💾 Backup</h3>
+<h3>💾 Backup Your Progress</h3>
 <p class="small">
-Your records are stored in this browser.
-Export a backup regularly so you don't lose them
-if Safari's website data is cleared.
+Your information is stored locally on this device.
+Export a backup regularly to your personal iCloud Drive.
 </p>
-<button onclick="exportHistory()">Export History</button>
+<button onclick="exportData()">Export All Data</button>
+<label>Restore a previous backup</label>
+<input type="file" id="importFile"
+accept=".json,application/json">
+<p class="small">
+Restoring a backup replaces the current records.
+</p>
 </div>
 </section>
 
 <script>
+const $=id=>document.getElementById(id);
+const STORE="michelleFit2027Data";
+
+const fields=[
+["waist","Waist"],
+["hips","Hips"],
+["chest","Bust / Chest"],
+["arm","Upper Arm"],
+["thigh","Thigh"],
+["calf","Calf"]
+];
+
 const workouts={
 A:[
-["Goblet Squat",10,"squat",
-"Hold a dumbbell at your chest. Bend your knees and hips, then stand tall."],
-["Dumbbell Deadlift",10,"hinge",
-"Push your hips backwards. Keep your back neutral and weights close."],
-["V Wide Row",10,"row",
-"Hinge forward. Pull your elbows back and outward without shrugging."],
-["Floor Chest Press",10,"press",
-"Lie on your back. Press dumbbells upwards with control."],
-["Zottman Curls",10,"curl",
-"Curl palms up, rotate palms down, then lower slowly."],
-["Bird Dog Crunch",8,"bird",
-"Extend opposite arm and leg, then draw them together. Repeat each side."]
+["Goblet Squat",10,"squat","Hold a dumbbell at chest height. Squat with control."],
+["Dumbbell Deadlift",10,"hinge","Hinge at your hips, keeping your back neutral."],
+["V Wide Row",10,"row","Pull your elbows back and outward without shrugging."],
+["Floor Chest Press",10,"press","Lie on your back and press dumbbells upwards."],
+["Zottman Curls",10,"curl","Curl palms up, rotate palms down and lower slowly."],
+["Bird Dog Crunch",8,"bird","Extend opposite arm and leg, then draw them together."]
 ],
 B:[
-["Reverse Lunges",8,"lunge",
-"Step backwards and lower gently. Use a wall for balance if needed."],
-["Glute Bridges",12,"bridge",
-"Lie on your back with knees bent. Lift hips by squeezing your glutes."],
-["Seesaw Shoulder Press",8,"shoulder",
-"Press one dumbbell overhead at a time. Keep your ribs down."],
-["Bent-Over Reverse Fly",10,"fly",
-"Hinge forward and raise light dumbbells out to the sides."],
-["Overhead Tricep Extension",10,"tricep",
-"Hold one dumbbell securely. Bend and straighten your elbows."],
-["Side-Lying Hip Abduction",12,"hip",
-"Lie on your side. Lift your top leg without rolling backwards."]
+["Reverse Lunges",8,"lunge","Step backwards and lower gently. Use support if needed."],
+["Glute Bridges",12,"bridge","Lift your hips by squeezing your glutes."],
+["Seesaw Shoulder Press",8,"shoulder","Press one dumbbell overhead at a time."],
+["Bent-Over Reverse Fly",10,"fly","Raise light dumbbells out to the sides."],
+["Overhead Tricep Extension",10,"tricep","Bend and straighten your elbows with control."],
+["Side-Lying Hip Abduction",12,"hip","Lift your top leg without rolling backwards."]
 ]
 };
 
@@ -201,23 +266,71 @@ const days=[
 ["Sunday","❤️ Rest",""]
 ];
 
-const $=id=>document.getElementById(id);
+let data;
+try{
+data=JSON.parse(localStorage.getItem(STORE))||{};
+}catch{data={};}
+data.profile=data.profile||{};
+data.weights=Array.isArray(data.weights)?data.weights:[];
+data.body=data.body||{};
 
-function show(id){
-document.querySelectorAll("section").forEach(s=>{
-s.classList.toggle("active",s.id===id);
-});
-if(id==="progress")showHistory();
+function persist(){
+localStorage.setItem(STORE,JSON.stringify(data));
 }
 
+function localDate(d=new Date()){
+const y=d.getFullYear();
+const m=String(d.getMonth()+1).padStart(2,"0");
+const day=String(d.getDate()).padStart(2,"0");
+return `${y}-${m}-${day}`;
+}
+
+function parseDate(s){
+if(!/^\d{4}-\d{2}-\d{2}$/.test(s||""))return null;
+const [y,m,d]=s.split("-").map(Number);
+const date=new Date(y,m-1,d);
+if(date.getFullYear()!==y||date.getMonth()!==m-1||
+date.getDate()!==d)return null;
+return date;
+}
+
+function daysBetween(a,b){
+return Math.floor(
+(Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-
+Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))
+/86400000
+);
+}
+
+function programWeek(dateString){
+const start=parseDate(data.profile.startDate);
+const date=parseDate(dateString);
+if(!start||!date)return null;
+const diff=daysBetween(start,date);
+return diff<0?0:Math.floor(diff/7)+1;
+}
+
+function show(id){
+document.querySelectorAll("section").forEach(s=>
+s.classList.toggle("active",s.id===id));
+if(id==="progress")renderProgress();
+if(id==="week")renderSchedule();
+}
+
+function renderSchedule(){
+const week=programWeek(localDate());
+$("programStatus").innerHTML=
+week===null?"Set your starting date under Measurements.":
+week===0?"Your program hasn't started yet.":
+week>8?"You've completed your eight-week program! 🎉":
+`<strong>You're in Week ${week} of 8!</strong>`;
 $("schedule").innerHTML=days.map(([day,activity,type])=>`
 <div class="card">
-<strong>${day}</strong>
-<p>${activity}</p>
+<strong>${day}</strong><p>${activity}</p>
 ${type?`<button onclick="openWorkout('${type}')">
-Start Workout
-</button>`:""}
+Start Workout</button>`:""}
 </div>`).join("");
+}
 
 function openWorkout(type){
 $("choice").value=type;
@@ -226,135 +339,94 @@ show("workout");
 window.scrollTo(0,0);
 }
 
-/* Simple movement illustrations */
+/* Simplified movement illustrations */
 function illustration(kind){
-const body={
-squat:"M80 55 L80 90 L55 110 L35 110 M80 90 L105 110 L125 110",
-hinge:"M80 55 L110 85 L125 115 M110 85 L80 115",
-row:"M80 55 L110 85 L125 115 M110 85 L80 115",
-press:"M80 55 L80 105 M80 105 L55 130 M80 105 L105 130",
-curl:"M80 55 L80 105 M80 105 L55 130 M80 105 L105 130",
-bird:"M45 85 L110 85 M65 85 L45 115 M95 85 L120 115",
-lunge:"M80 55 L80 95 L50 120 M80 95 L115 120",
-bridge:"M40 105 L80 75 L115 105 M40 105 L30 125 M115 105 L125 125",
-shoulder:"M80 55 L80 105 M80 105 L55 130 M80 105 L105 130",
-fly:"M80 55 L110 85 L125 115 M110 85 L80 115",
-tricep:"M80 55 L80 105 M80 105 L55 130 M80 105 L105 130",
-hip:"M40 100 L95 100 L125 65 M95 100 L125 115"
+const shapes={
+squat:["M80 55 L80 90 L55 110 L35 110 M80 90 L105 110 L125 110","M80 65 L55 75 L65 85 M80 65 L105 75 L95 85"],
+hinge:["M80 55 L110 85 L125 115 M110 85 L80 115","M100 75 L115 110"],
+row:["M80 55 L110 85 L125 115 M110 85 L80 115","M100 75 L80 85"],
+press:["M80 55 L80 105 M80 105 L55 130 M80 105 L105 130","M80 65 L50 45 M80 65 L110 45"],
+curl:["M80 55 L80 105 M80 105 L55 130 M80 105 L105 130","M80 65 L55 85 L65 65 M80 65 L105 85 L95 65"],
+bird:["M45 85 L110 85 M65 85 L45 115 M95 85 L120 115","M45 85 L20 65"],
+lunge:["M80 55 L80 95 L50 120 M80 95 L115 120","M80 65 L55 85 M80 65 L105 85"],
+bridge:["M40 105 L80 75 L115 105 M40 105 L30 125 M115 105 L125 125","M60 90 L40 105"],
+shoulder:["M80 55 L80 105 M80 105 L55 130 M80 105 L105 130","M80 65 L55 35 M80 65 L105 80"],
+fly:["M80 55 L110 85 L125 115 M110 85 L80 115","M100 75 L65 65"],
+tricep:["M80 55 L80 105 M80 105 L55 130 M80 105 L105 130","M80 65 L60 35 L75 50"],
+hip:["M40 100 L95 100 L125 65 M95 100 L125 115","M50 100 L35 105"]
 };
-const arm={
-squat:"M80 65 L55 75 L65 85 M80 65 L105 75 L95 85",
-hinge:"M100 75 L115 110",
-row:"M100 75 L80 85",
-press:"M80 65 L50 45 M80 65 L110 45",
-curl:"M80 65 L55 85 L65 65 M80 65 L105 85 L95 65",
-bird:"M45 85 L20 65",
-lunge:"M80 65 L55 85 M80 65 L105 85",
-bridge:"M60 90 L40 105",
-shoulder:"M80 65 L55 35 M80 65 L105 80",
-fly:"M100 75 L65 65",
-tricep:"M80 65 L60 35 L75 50",
-hip:"M50 100 L35 105"
-};
-return `<svg viewBox="0 0 160 150"
-role="img" aria-label="Simplified movement illustration">
-<circle cx="80" cy="38" r="13"
-fill="#d9a3c8" stroke="#74436d" stroke-width="3"/>
-<g fill="none" stroke="#74436d"
-stroke-width="7" stroke-linecap="round"
-stroke-linejoin="round">
-<path d="${body[kind]}"/>
-<path d="${arm[kind]}"/>
-</g>
-</svg>`;
+const [body,arms]=shapes[kind];
+return `<svg viewBox="0 0 160 150" role="img"
+aria-label="Simplified exercise illustration">
+<circle cx="80" cy="38" r="13" fill="#d9a3c8"
+stroke="#74436d" stroke-width="3"/>
+<g fill="none" stroke="#74436d" stroke-width="7"
+stroke-linecap="round" stroke-linejoin="round">
+<path d="${body}"/><path d="${arms}"/>
+</g></svg>`;
 }
 
 function loadWorkout(){
-const type=$("choice").value;
-$("exercises").innerHTML=workouts[type].map(
-([name,reps,kind,cue],i)=>`
-<div class="card" id="exercise${i}">
+$("exercises").innerHTML=
+workouts[$("choice").value].map(([name,reps,kind,cue],i)=>`
+<div class="card">
 <h3>${i+1}. ${name}</h3>
-<div class="picture">
-${illustration(kind)}
-<p class="small">Simplified position illustration</p>
-</div>
+<div class="picture">${illustration(kind)}
+<p class="small">Simplified illustration</p></div>
 <p>${cue}</p>
 <p><strong>2 sets × ${reps}</strong>
-${["bird","lunge","shoulder","hip"].includes(kind)?" each side":""}
-</p>
-<p>
+${["bird","lunge","shoulder","hip"].includes(kind)?
+" each side":""}</p>
 <a target="_blank" rel="noopener noreferrer"
 href="https://www.youtube.com/results?search_query=${encodeURIComponent(name+" exercise proper technique")}">
-🎥 Find video demonstration
-</a>
-</p>
-<label>Weight (kg)
+🎥 Find video demonstration</a>
+<label>Weight (kg)</label>
 <input type="number" min="0" max="100" step="0.5"
-class="weight" data-name="${name}" value="0">
-</label>
-<label>Reps
+class="exerciseWeight" data-name="${name}" value="0">
+<label>Repetitions</label>
 <input type="number" min="1" max="100"
-class="reps" value="${reps}">
-</label>
+class="exerciseReps" value="${reps}">
 <p>
 <label><input type="checkbox" class="set"
 onchange="checkSet(this)"> Set 1</label>
 <label><input type="checkbox" class="set"
 onchange="checkSet(this)"> Set 2</label>
-</p>
-</div>`).join("");
+</p></div>`).join("");
 $("workoutMessage").textContent="";
 }
 
 function checkSet(box){
-box.closest(".card").classList.toggle(
-"complete",
-[...box.closest(".card").querySelectorAll(".set")]
-.every(x=>x.checked)
-);
-if(box.checked){
-resetTimer();
-toggleTimer();
-}
+const card=box.closest(".card");
+card.classList.toggle("complete",
+[...card.querySelectorAll(".set")].every(x=>x.checked));
+if(box.checked){resetTimer();toggleTimer();}
 }
 
-let remaining=60;
-let timer=null;
-
+let remaining=60,timer=null;
 function updateClock(){
 $("clock").textContent=
-String(Math.floor(remaining/60)).padStart(2,"0")
-+":"+
+String(Math.floor(remaining/60)).padStart(2,"0")+":"+
 String(remaining%60).padStart(2,"0");
 }
-
 function toggleTimer(){
 if(timer){
-clearInterval(timer);
-timer=null;
-$("timerMessage").textContent="Paused";
-return;
+clearInterval(timer);timer=null;
+$("timerMessage").textContent="Paused";return;
 }
 if(remaining===0)remaining=60;
 $("timerMessage").textContent="Resting...";
 timer=setInterval(()=>{
 remaining=Math.max(0,remaining-1);
 updateClock();
-if(remaining===0){
-clearInterval(timer);
-timer=null;
+if(!remaining){
+clearInterval(timer);timer=null;
 $("timerMessage").textContent="Rest finished!";
 }
 },1000);
 }
-
 function resetTimer(){
-clearInterval(timer);
-timer=null;
-remaining=60;
-updateClock();
-$("timerMessage").textContent="Ready";
+clearInterval(timer);timer=null;remaining=60;
+updateClock();$("timerMessage").textContent="Ready";
 }
 
 function getHistory(){
@@ -368,16 +440,16 @@ function finishWorkout(){
 const sets=[...document.querySelectorAll(".set")];
 const completed=sets.filter(x=>x.checked).length;
 if(!completed){
-$("workoutMessage").textContent=
-"Please tick at least one completed set first.";
+$("workoutMessage").textContent="Tick a completed set first.";
 return;
 }
-const details=[...document.querySelectorAll(".weight")].map(w=>{
+const details=[...document.querySelectorAll(".exerciseWeight")]
+.map(w=>{
 const card=w.closest(".card");
-return {
+return{
 exercise:w.dataset.name,
-weight:Math.max(0,Number(w.value)||0),
-reps:Math.max(1,Number(card.querySelector(".reps").value)||1),
+weight:Number(w.value)||0,
+reps:Number(card.querySelector(".exerciseReps").value)||1,
 sets:[...card.querySelectorAll(".set")].filter(x=>x.checked).length
 };
 });
@@ -385,47 +457,166 @@ const history=getHistory();
 history.push({
 date:new Date().toISOString(),
 workout:$("choice").value,
-completed:completed,
-total:sets.length,
-details:details
+completed,total:sets.length,details
 });
 localStorage.setItem("michelleFitHistory",JSON.stringify(history));
-$("workoutMessage").textContent="Workout saved! Great job, Michelle!";
+$("workoutMessage").textContent="Workout saved! Great job!";
 resetTimer();
-showHistory();
 }
 
-function showHistory(){
-const history=getHistory();
-$("history").innerHTML=history.length?
-history.slice().reverse().map(h=>`
-<div class="card">
-<strong>${new Date(h.date).toLocaleDateString()}</strong>
-<p>Workout ${h.workout}</p>
-<p>${h.completed??"Recorded"} completed sets
-${h.total?"/ "+h.total:""}</p>
-${h.details?h.details.filter(d=>d.sets).map(d=>
-`<p class="small">${d.exercise}: ${d.sets} sets,
-${d.reps} reps, ${d.weight} kg</p>`).join(""):""}
-</div>`).join(""):
-"<p>No workouts saved yet.</p>";
+function saveProfile(){
+const date=$("startDate").value;
+const height=$("height").value;
+if(!parseDate(date)){
+$("profileMessage").textContent="Choose a valid starting date.";
+return;
+}
+if(height&&(Number(height)<50||Number(height)>250)){
+$("profileMessage").textContent="Check your height.";
+return;
+}
+data.profile={
+startDate:date,
+height:height?Number(height):null
+};
+persist();
+$("profileMessage").textContent="Starting details saved! 🌸";
+renderSchedule();
 }
 
-function exportHistory(){
-const blob=new Blob(
-[JSON.stringify(getHistory(),null,2)],
-{type:"application/json"}
-);
-const url=URL.createObjectURL(blob);
-const link=document.createElement("a");
-link.href=url;
-link.download="michelle-fit-history.json";
-link.click();
-setTimeout(()=>URL.revokeObjectURL(url),1000);
+function makeBodyInputs(){
+$("bodyInputs").innerHTML=fields.map(([key,label])=>`
+<label>${label} (cm)</label>
+<input type="number" id="body_${key}"
+min="1" max="300" step="0.1">`).join("");
 }
 
-loadWorkout();
-showHistory();
-</script>
-</body>
-</html>
+function saveBody(){
+const date=$("bodyDate").value;
+const stage=$("bodyStage").value;
+if(!parseDate(date)){
+$("bodyMessage").textContent="Choose a valid date.";
+return;
+}
+const values={date};
+let count=0;
+for(const [key] of fields){
+const raw=$("body_"+key).value;
+if(raw){
+const n=Number(raw);
+if(!Number.isFinite(n)||n<=0||n>300){
+$("bodyMessage").textContent="Check your measurements.";
+return;
+}
+values[key]=n;count++;
+}
+}
+if(!count){
+$("bodyMessage").textContent="Enter at least one measurement.";
+return;
+}
+data.body[stage]=values;
+persist();
+$("bodyMessage").textContent="Measurements saved! 🌸";
+}
+
+function saveWeight(){
+const date=$("weightDate").value;
+const value=Number($("weightInput").value);
+if(!parseDate(date)||!$("weightInput").value||
+!Number.isFinite(value)||value<20||value>400){
+$("weightMessage").textContent="Enter a valid date and weight.";
+return;
+}
+data.weights=data.weights.filter(w=>w.date!==date);
+data.weights.push({date,weight:value});
+data.weights.sort((a,b)=>a.date.localeCompare(b.date));
+persist();
+$("weightMessage").textContent="Weight saved! ❤️";
+$("weightInput").value="";
+}
+
+function formatKg(n){
+return Number.isFinite(n)?n.toFixed(1)+" kg":"—";
+}
+
+function weeklyData(){
+const groups={};
+for(const w of data.weights){
+const week=programWeek(w.date);
+if(week===null||week<1||week>8)continue;
+(groups[week]??=[]).push(w.weight);
+}
+return Object.keys(groups).map(Number).sort((a,b)=>a-b)
+.map(week=>({
+week,count:groups[week].length,
+average:groups[week].reduce((a,b)=>a+b,0)/groups[week].length
+}));
+}
+
+function drawChart(points){
+const canvas=$("weightChart"),ctx=canvas.getContext("2d");
+const W=canvas.width,H=canvas.height;
+ctx.clearRect(0,0,W,H);
+ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);
+ctx.font="20px Arial";ctx.fillStyle="#666";
+if(!points.length){
+ctx.fillText("Add weigh-ins to see your graph",35,140);
+return;
+}
+const vals=points.map(p=>p.average);
+let min=Math.min(...vals),max=Math.max(...vals);
+const padding=Math.max(0.5,(max-min)*0.2);
+min-=padding;max+=padding;
+const left=65,right=W-25,top=25,bottom=H-45;
+const x=week=>left+(week-1)*(right-left)/7;
+const y=v=>bottom-(v-min)*(bottom-top)/(max-min);
+ctx.strokeStyle="#ddd";ctx.lineWidth=2;
+ctx.beginPath();ctx.moveTo(left,top);ctx.lineTo(left,bottom);
+ctx.lineTo(right,bottom);ctx.stroke();
+ctx.fillStyle="#666";ctx.font="16px Arial";
+for(let i=0;i<=4;i++){
+const v=min+(max-min)*i/4;
+const yy=y(v);
+ctx.fillText(v.toFixed(1),5,yy+5);
+}
+for(let week=1;week<=8;week++){
+ctx.fillText(String(week),x(week)-5,bottom+25);
+}
+ctx.fillText("Week",right-45,H-5);
+ctx.strokeStyle="#995e91";ctx.lineWidth=4;
+ctx.beginPath();
+let previous=null;
+for(const p of points){
+if(previous&&p.week===previous.week+1){
+ctx.moveTo(x(previous.week),y(previous.average));
+ctx.lineTo(x(p.week),y(p.average));
+}
+previous=p;
+}
+ctx.stroke();
+for(const p of points){
+ctx.beginPath();
+ctx.arc(x(p.week),y(p.average),6,0,Math.PI*2);
+ctx.fillStyle="#995e91";ctx.fill();
+}
+}
+
+function renderProgress(){
+const weights=data.weights;
+const first=weights[0];
+const latest=weights[weights.length-1];
+$("startWeight").textContent=first?formatKg(first.weight):"—";
+$("latestWeight").textContent=latest?formatKg(latest.weight):"—";
+$("weightChange").textContent=first&&latest?
+formatKg(latest.weight-first.weight):"—";
+const week=programWeek(localDate());
+$("currentWeek").textContent=
+week===null?"—":week>8?"Finished":String(week);
+
+const averages=weeklyData();
+drawChart(averages);
+$("weeklyAverages").innerHTML=averages.length?
+"<table><tr><th>Week</th><th>Average</th><th>Weigh-ins</th></tr>"+
+averages.map(p=>`<tr><td>${p.week}</td>
+<td>${formatKg(p.average)}</td><td
